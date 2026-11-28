@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borang Ahli Aktif PCNK</title>
+<style>
+  :root {
+    --merah: #9b1b1e; --merah-gelap: #74120f; --merah-muda: #fbeeee;
+    --teks: #1f1f1f; --kelabu: #6b6b6b; --garis: #e2dcdc; --latar: #f6f3f3; --putih: #fff;
+    --hijau: #1e7a46; --hijau-muda: #e8f5ee; --kuning-muda: #fff7e0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--latar);
+    color: var(--teks); font-size: 16px; line-height: 1.45; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px 48px; }
+  header { background: var(--merah); color: #fff; padding: 20px 16px 56px; text-align: center; }
+  header img { width: 72px; height: 72px; object-fit: contain; border-radius: 8px; background: var(--merah); }
+  header h1 { margin: 10px 0 2px; font-size: 22px; }
+  header p { margin: 0; opacity: .85; font-size: 14px; }
+  .tabs { display: flex; gap: 6px; background: var(--putih); padding: 6px; border-radius: 12px; margin-top: -36px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08); position: relative; }
+  .tabs button { flex: 1; border: 0; background: none; padding: 12px; border-radius: 8px; font-size: 15px;
+    font-weight: 600; color: var(--kelabu); cursor: pointer; }
+  .tabs button.on { background: var(--merah); color: #fff; }
+  .card { background: var(--putih); border-radius: 12px; padding: 18px 16px; margin-top: 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.05); }
+  .card h2 { font-size: 17px; margin: 0 0 12px; color: var(--merah-gelap); }
+  .card h3 { font-size: 15px; margin: 0; }
+  label.f { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 4px; }
+  label.f small { font-weight: 400; color: var(--kelabu); }
+  input[type=text], input[type=email], input[type=tel], textarea {
+    width: 100%; padding: 11px 12px; border: 1px solid var(--garis); border-radius: 8px; font: inherit; background: #fff; }
+  input:focus, textarea:focus { outline: 2px solid var(--merah); outline-offset: -1px; border-color: transparent; }
+  textarea { min-height: 72px; resize: vertical; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pilih { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pilih label { border: 2px solid var(--garis); border-radius: 10px; padding: 12px; cursor: pointer; font-size: 14px; }
+  .pilih label b { display: block; font-size: 15px; margin-bottom: 2px; }
+  .pilih input { display: none; }
+  .pilih label:has(input:checked) { border-color: var(--merah); background: var(--merah-muda); }
+  .ahli { border: 1px solid var(--garis); border-radius: 10px; padding: 14px; margin-top: 12px; }
+  .ahli-top { display: flex; justify-content: space-between; align-items: center; }
+  .buang { border: 0; background: none; color: var(--merah); font-size: 14px; cursor: pointer; padding: 4px; }
+  .hint { font-size: 13px; color: var(--kelabu); margin-top: 4px; min-height: 18px; }
+  .hint.ok { color: var(--hijau); } .hint.err { color: var(--merah); }
+  .upload { display: flex; gap: 12px; align-items: center; border: 1px dashed #c9bcbc; border-radius: 10px;
+    padding: 10px; cursor: pointer; background: #fcfafa; }
+  .upload img { width: 56px; height: 70px; object-fit: cover; border-radius: 6px; background: #eee; flex: none; }
+  .upload .ph { width: 56px; height: 70px; border-radius: 6px; background: #eee; display: grid; place-items: center;
+    color: #999; font-size: 22px; flex: none; }
+  .upload span { font-size: 14px; color: var(--kelabu); word-break: break-word; }
+  .upload input { display: none; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 10px; padding: 14px; font-size: 16px; font-weight: 700;
+    cursor: pointer; background: var(--merah); color: #fff; margin-top: 16px; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn.alt { background: #fff; color: var(--merah); border: 2px dashed var(--merah); font-weight: 600; padding: 11px; }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 8px; font-size: 15px; }
+  .inline { display: flex; gap: 18px; font-size: 15px; }
+  .ringkas { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .ringkas td { padding: 7px 0; border-bottom: 1px solid var(--garis); }
+  .ringkas td:last-child { text-align: right; white-space: nowrap; }
+  .ringkas tr.jum td { font-weight: 700; font-size: 16px; border-bottom: 0; }
+  .bank { background: var(--kuning-muda); border-radius: 8px; padding: 10px 12px; font-size: 14px; margin: 10px 0; white-space: pre-line; }
+  a.btn { text-align: center; text-decoration: none; margin-top: 4px; margin-bottom: 6px; }
+  .bankImg { display: block; width: 100%; max-width: 420px; margin: 10px auto 0; border-radius: 8px; border: 1px solid var(--garis); }
+  .setuju { display: flex; gap: 10px; font-size: 14px; margin-top: 14px; align-items: flex-start; }
+  .setuju input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
+  .ralat { background: var(--merah-muda); color: var(--merah-gelap); border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-top: 12px; }
+  .berjaya { text-align: center; }
+  .berjaya .ikon { font-size: 44px; }
+  .noahli { background: var(--hijau-muda); border-radius: 10px; padding: 12px; margin: 12px 0; text-align: left; }
+  .noahli div { display: flex; justify-content: space-between; padding: 4px 0; gap: 10px; }
+  .noahli b { color: var(--hijau); font-size: 18px; white-space: nowrap; }
+  .keluarga label { display: flex; gap: 10px; align-items: center; border: 1px solid var(--garis); border-radius: 10px;
+    padding: 10px 12px; margin-top: 8px; font-size: 14px; }
+  .keluarga input { width: 18px; height: 18px; }
+  .keluarga .info { flex: 1; } .keluarga .info b { display: block; font-size: 15px; }
+  .badge { font-size: 12px; padding: 3px 8px; border-radius: 99px; white-space: nowrap; }
+  .badge.aktif { background: var(--hijau-muda); color: var(--hijau); }
+  .badge.proses { background: var(--kuning-muda); color: #8a6100; }
+  .pratonton { background: #222; color: #fff; text-align: center; font-size: 12px; padding: 4px; }
+  .muat { position: fixed; inset: 0; background: rgba(255,255,255,.85); display: none; place-items: center; z-index: 9;
+    text-align: center; font-weight: 600; }
+  .muat.on { display: grid; }
+  .spin { width: 38px; height: 38px; border: 4px solid var(--merah-muda); border-top-color: var(--merah);
+    border-radius: 50%; animation: p .8s linear infinite; margin: 0 auto 10px; }
+  @keyframes p { to { transform: rotate(360deg); } }
+  .hide { display: none !important; }
+  footer { text-align: center; font-size: 12px; color: var(--kelabu); margin-top: 24px; }
+  @media (max-width: 380px) { .row2, .pilih, .checks { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div id="pratonton" class="pratonton hide">MOD PRATONTON — data tidak dihantar</div>
+<header>
+  <img id="logo" alt="Logo PCNK" class="hide">
+  <h1>Ahli Aktif PCNK <span class="tahun"></span></h1>
+  <p>Persatuan Catur Negeri Kelantan</p>
+</header>
+
+<div class="wrap">
+  <div class="tabs">
+    <button type="button" id="tabDaftar" class="on">Daftar Baru</button>
+    <button type="button" id="tabRenew">Renew Yuran</button>
+  </div>
+
+  <!-- ===================== DAFTAR BARU ===================== -->
+  <form id="fDaftar" novalidate>
+    <div class="card">
+      <h2>1. Siapa yang mendaftar?</h2>
+      <div class="pilih">
+        <label><input type="radio" name="mode" value="sendiri" checked><b>Saya sendiri</b>Daftar diri saya sebagai ahli</label>
+        <label><input type="radio" name="mode" value="penjaga"><b>Ibu bapa / penjaga</b>Daftar anak-anak saya</label>
+      </div>
+      <div id="blokPenjaga" class="hide">
+        <label class="f" for="namaPenjaga">Nama ibu bapa / penjaga</label>
+        <input type="text" id="namaPenjaga" autocomplete="name">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Maklumat ahli</h2>
+      <div id="senaraiAhli"></div>
+      <button type="button" id="tambahAhli" class="btn alt hide">+ Tambah anak</button>
+    </div>
+
+    <div class="card">
+      <h2>3. Hubungan</h2>
+      <div class="row2">
+        <div>
+          <label class="f" for="wa">No. WhatsApp</label>
+          <input type="tel" id="wa" placeholder="012-3456789" autocomplete="tel">
+        </div>
+        <div>
+          <label class="f" for="emel">E-mel</label>
+          <input type="email" id="emel" placeholder="nama@gmail.com" autocomplete="email">
+        </div>
+      </div>
+      <label class="f" for="alamat">Alamat</label>
+      <textarea id="alamat" autocomplete="street-address"></textarea>
+
+      <label class="f">Mahu terima info daripada PCNK?</label>
+      <div class="inline">
+        <label><input type="radio" name="info" value="ya" checked> Ya</label>
+        <label><input type="radio" name="info" value="tidak"> Tidak</label>
+      </div>
+      <div id="blokSaluran">
+        <label class="f">Saluran pilihan <small>(boleh pilih lebih dari satu)</small></label>
+        <div class="checks">
+          <label><input type="checkbox" name="saluran" value="WhatsApp" checked> WhatsApp</label>
+          <label><input type="checkbox" name="saluran" value="Telegram"> Telegram</label>
+          <label><input type="checkbox" name="saluran" value="E-mel"> E-mel</label>
+          <label><input type="checkbox" name="saluran" value="Facebook"> Facebook</label>
+          <label><input type="checkbox" name="saluran" value="SMS"> SMS</label>
+          <label><input type="checkbox" name="saluran" value="pcnk.org"> pcnk.org</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. Bayaran yuran</h2>
+      <table class="ringkas" id="ringkasDaftar"></table>
+      <img class="bankImg" alt="Akaun bank PCNK">
+      <div class="bank bankInfo"></div>
+      <a class="btn alt pdfBank hide" target="_blank" rel="noopener">⬇ Muat turun maklumat akaun (PDF)</a>
+      <label class="f">Upload resit bayaran <small>(gambar atau PDF)</small></label>
+      <label class="upload"><div class="ph">🧾</div><span>Pilih fail resit</span>
+        <input type="file" id="resitDaftar" accept="image/*,application/pdf"></label>
+
+      <label class="setuju"><input type="checkbox" id="setuju">
+        <span>Saya bersetuju mematuhi segala peraturan PCNK, dan bersedia menerima tindakan sewajarnya termasuk dilucutkan
+        keahlian jika melanggar peraturan. Saya juga bersetuju membayar yuran keahlian tahunan yang ditetapkan.
+        <span id="notaPenjaga" class="hide">Saya mengesahkan saya ibu bapa / penjaga sah kepada ahli di atas.</span></span>
+      </label>
+      <div id="ralatDaftar" class="ralat hide"></div>
+      <button type="submit" class="btn">Hantar Pendaftaran</button>
+    </div>
+  </form>
+
+  <div id="okDaftar" class="card berjaya hide"></div>
+
+  <!-- ===================== RENEW ===================== -->
+  <div id="vRenew" class="hide">
+    <form id="fCari" class="card" novalidate>
+      <h2>Renew yuran ahli</h2>
+      <p class="hint" style="margin-top:-6px">Masukkan No Ahli dan no. WhatsApp yang didaftarkan. Ibu bapa boleh renew
+        semua anak sekali gus.</p>
+      <div class="row2">
+        <div>
+          <label class="f" for="rNo">No Ahli</label>
+          <input type="text" id="rNo" placeholder="PCNK-0001" autocapitalize="characters">
+        </div>
+        <div>
+          <label class="f" for="rWa">No. WhatsApp</label>
+          <input type="tel" id="rWa" placeholder="012-3456789">
+        </div>
+      </div>
+      <div id="ralatCari" class="ralat hide"></div>
+      <button type="submit" class="btn">Semak</button>
+    </form>
+
+    <form id="fRenew" class="card hide" novalidate>
+      <h2>Pilih ahli untuk renew <span class="tahun"></span></h2>
+      <div id="keluarga" class="keluarga"></div>
+      <div id="blokBayarRenew">
+        <table class="ringkas" id="ringkasRenew" style="margin-top:12px"></table>
+        <img class="bankImg" alt="Akaun bank PCNK">
+        <div class="bank bankInfo"></div>
+        <a class="btn alt pdfBank hide" target="_blank" rel="noopener">⬇ Muat turun maklumat akaun (PDF)</a>
+        <label class="f">Upload resit bayaran <small>(gambar atau PDF)</small></label>
+        <label class="upload"><div class="ph">🧾</div><span>Pilih fail resit</span>
+          <input type="file" id="resitRenew" accept="image/*,application/pdf"></label>
+        <div id="ralatRenew" class="ralat hide"></div>
+        <button type="submit" class="btn">Hantar Renew</button>
+      </div>
+    </form>
+
+    <div id="okRenew" class="card berjaya hide"></div>
+  </div>
+
+  <footer>Keahlian sah 1 Januari hingga 31 Disember <span class="tahun"></span>.<br>
+    Resit rasmi dihantar melalui WhatsApp dan e-mel selepas bayaran disahkan oleh PCNK.</footer>
+</div>
+
+<div id="muat" class="muat"><div><div class="spin"></div><span id="muatTeks">Memuatkan…</span></div></div>
+
+<script>
+/* ---------- Sambungan ke pelayan (atau mock untuk pratonton) ---------- */
+// URL Web App Apps Script. Digunakan apabila borang dibuka di luar Apps Script (contoh: GitHub Pages).
+const API_URL = 'https://script.google.com/macros/s/AKfycbxvN7B--AxOKwi0fYIxDd9rTKSi0Px2fMhlY95qvq6INaNnJEkOsv0ELGnj4xObEXU/exec';
+const DALAM_APPS_SCRIPT = !!(window.google && google.script && google.script.run);
+const PRATONTON = !DALAM_APPS_SCRIPT && location.protocol === 'file:';
+const MOCK = {
+  getConfig: () => ({ tahun: 2027, dewasa: 30, junior: 15, umur: 17,
+    bank: 'ISI: (contoh)', logo: '../Logo PCNK PNG.png', bankImg: '', pdfBank: '../Akaun_RHB_PCNK.pdf' }),
+  submitPendaftaran: f => ({ tahun: 2027, jumlah: f.ahli.length * 30,
+    ahli: f.ahli.map((a, i) => ({ noAhli: 'PCNK-' + String(i + 1).padStart(4, '0'), nama: a.nama.toUpperCase(),
+      kategori: 'Dewasa', yuran: 30 })) }),
+  cariAhliUntukRenew: () => ({ tahun: 2028, ahli: [
+    { noAhli: 'PCNK-0001', nama: 'AHMAD BIN ALI', kategori: 'Dewasa', yuran: 30, tahunAktif: 2027, status: 'layak' },
+    { noAhli: 'PCNK-0002', nama: 'AISYAH BINTI AHMAD', kategori: 'Bawah 17', yuran: 15, tahunAktif: 2027, status: 'layak' },
+    { noAhli: 'PCNK-0003', nama: 'ADAM BIN AHMAD', kategori: 'Bawah 17', yuran: 15, tahunAktif: 2028, status: 'aktif' }] }),
+  submitRenew: f => ({ tahun: 2028, jumlah: 45, ahli: f.pilihan.map(n => ({ noAhli: n, nama: '' })) })
+};
+function panggil(fn, ...args) {
+  if (!PRATONTON && !DALAM_APPS_SCRIPT) {
+    // Mod luar (GitHub Pages): hantar ke doPost. text/plain mengelakkan CORS preflight.
+    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn, args }) })
+      .then(r => { if (!r.ok) throw new Error('Pelayan tidak dapat dihubungi (' + r.status + ').'); return r.json(); })
+      .then(j => { if (!j.ok) throw new Error(j.error); return j.data; });
+  }
+  return new Promise((res, rej) => {
+    if (PRATONTON) { setTimeout(() => { try { res(MOCK[fn](...args)); } catch (e) { rej(e); } }, 600); return; }
+    google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args);
+  });
+}
+
+/* ---------- Pembantu ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rm = n => 'RM' + Number(n).toFixed(2);
+let CFG = null;
+
+function muat(on, teks) { $('muat').classList.toggle('on', on); if (teks) $('muatTeks').textContent = teks; }
+function ralat(id, msg) { const el = $(id); el.textContent = msg || ''; el.classList.toggle('hide', !msg); if (msg) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+function msgRalat(e) { return (e && e.message ? e.message : String(e)).replace(/^Error:\s*/, ''); }
+
+function normWa(v) {
+  let d = String(v || '').replace(/\D/g, '');
+  if (d.startsWith('0')) d = '6' + d; else if (d.startsWith('1')) d = '60' + d;
+  return /^601\d{8,9}$/.test(d) ? d : null;
+}
+
+function kpInfo(kp) {
+  const d = String(kp || '').replace(/\D/g, '');
+  if (d.length !== 12) return null;
+  const yy = +d.slice(0, 2), mm = +d.slice(2, 4), dd = +d.slice(4, 6);
+  const yyyy = yy > CFG.tahun % 100 ? 1900 + yy : 2000 + yy;
+  const t = new Date(yyyy, mm - 1, dd);
+  if (t.getFullYear() !== yyyy || t.getMonth() !== mm - 1 || t.getDate() !== dd) return null;
+  const umur = CFG.tahun - yyyy - (mm > 1 || dd > 1 ? 1 : 0);
+  const junior = umur < CFG.umur;
+  return { umur, junior, yuran: junior ? CFG.junior : CFG.dewasa };
+}
+
+/** Baca fail sebagai base64. Gambar dikecilkan supaya cepat dihantar. */
+function bacaFail(file, maxPx) {
+  return new Promise((res, rej) => {
+    if (!file) return rej(new Error('Tiada fail.'));
+    const siap = (dataUrl, mimeType) => res({ name: file.name, mimeType, data: dataUrl.split(',')[1] });
+    if (file.type.startsWith('image/')) {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        const s = Math.min(1, maxPx / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        siap(c.toDataURL('image/jpeg', 0.85), 'image/jpeg');
+      };
+      img.onerror = () => rej(new Error('Gambar tidak dapat dibaca: ' + file.name));
+      img.src = url;
+    } else if (file.type === 'application/pdf') {
+      if (file.size > 5 * 1024 * 1024) return rej(new Error('Fail PDF melebihi 5MB.'));
+      const r = new FileReader();
+      r.onload = () => siap(r.result, 'application/pdf');
+      r.onerror = () => rej(new Error('Fail tidak dapat dibaca.'));
+      r.readAsDataURL(file);
+    } else rej(new Error('Hanya gambar atau PDF dibenarkan.'));
+  });
+}
+
+/** Paparkan nama/pratonton fail yang dipilih dalam kotak upload. */
+function pasangUpload(input) {
+  input.addEventListener('change', () => {
+    const box = input.closest('.upload'), f = input.files[0];
+    const ph = box.querySelector('.ph, img'), span = box.querySelector('span');
+    if (!f) return;
+    span.textContent = f.name;
+    if (f.type.startsWith('image/')) {
+      const img = document.createElement('img'); img.src = URL.createObjectURL(f); ph.replaceWith(img);
+    }
+  });
+}
+
+/* ---------- Tab ---------- */
+function tukarTab(renew) {
+  $('tabDaftar').classList.toggle('on', !renew); $('tabRenew').classList.toggle('on', renew);
+  $('vRenew').classList.toggle('hide', !renew);
+  $('fDaftar').classList.toggle('hide', renew || !$('okDaftar').classList.contains('hide'));
+  $('okDaftar').classList.toggle('hide', renew || !$('okDaftar').innerHTML);
+}
+$('tabDaftar').onclick = () => tukarTab(false);
+$('tabRenew').onclick = () => tukarTab(true);
+
+/* ---------- Daftar baru ---------- */
+const mode = () => document.querySelector('input[name=mode]:checked').value;
+
+function kadAhli() {
+  const d = document.createElement('div');
+  d.className = 'ahli';
+  d.innerHTML = `
+    <div class="ahli-top"><h3 class="tajuk"></h3><button type="button" class="buang">Buang</button></div>
+    <label class="f">Nama penuh <small>(seperti dalam KP / MyKid)</small></label>
+    <input type="text" class="nama" autocomplete="off">
+    <label class="f">No KP / MyKid</label>
+    <input type="tel" class="kp" placeholder="120315031234" maxlength="14" inputmode="numeric">
+    <div class="hint kpHint"></div>
+    <div class="row2">
+      <div><label class="f">FIDE ID <small>(jika ada)</small></label><input type="tel" class="fideId" inputmode="numeric"></div>
+      <div><label class="f">Rating FIDE <small>(jika ada)</small></label><input type="tel" class="fideRating" inputmode="numeric"></div>
+    </div>
+    <label class="f">Gambar berukuran passport</label>
+    <label class="upload"><div class="ph">👤</div><span>Pilih gambar</span>
+      <input type="file" class="gambar" accept="image/*"></label>`;
+  d.querySelector('.buang').onclick = () => { d.remove(); segarDaftar(); };
+  d.querySelector('.kp').addEventListener('input', segarDaftar);
+  d.querySelector('.nama').addEventListener('input', segarRingkas);
+  pasangUpload(d.querySelector('.gambar'));
+  $('senaraiAhli').appendChild(d);
+  segarDaftar();
+}
+
+function segarDaftar() {
+  const p = mode() === 'penjaga';
+  $('blokPenjaga').classList.toggle('hide', !p);
+  $('notaPenjaga').classList.toggle('hide', !p);
+  $('tambahAhli').classList.toggle('hide', !p);
+  const kad = [...document.querySelectorAll('#senaraiAhli .ahli')];
+  if (!p) kad.slice(1).forEach(k => k.remove());
+  document.querySelectorAll('#senaraiAhli .ahli').forEach((k, i, all) => {
+    k.querySelector('.tajuk').textContent = p ? 'Anak ' + (i + 1) : 'Maklumat diri';
+    k.querySelector('.buang').classList.toggle('hide', all.length < 2);
+    const h = k.querySelector('.kpHint'), v = k.querySelector('.kp').value, info = kpInfo(v);
+    if (!v.replace(/\D/g, '')) { h.textContent = ''; h.className = 'hint kpHint'; }
+    else if (!info) { h.textContent = 'No KP perlu 12 digit yang sah.'; h.className = 'hint kpHint err'; }
+    else if (!p && info.junior) { h.textContent = `Umur ${info.umur} tahun. Ahli bawah ${CFG.umur} tahun perlu didaftarkan oleh ibu bapa / penjaga.`; h.className = 'hint kpHint err'; }
+    else { h.textContent = `Umur ${info.umur} tahun (1 Jan ${CFG.tahun}) · ${info.junior ? 'Bawah ' + CFG.umur : 'Dewasa'} · ${rm(info.yuran)}`; h.className = 'hint kpHint ok'; }
+  });
+  segarRingkas();
+}
+
+function segarRingkas() {
+  let jum = 0, html = '';
+  document.querySelectorAll('#senaraiAhli .ahli').forEach((k, i) => {
+    const info = kpInfo(k.querySelector('.kp').value);
+    const nama = k.querySelector('.nama').value.trim() || (mode() === 'penjaga' ? 'Anak ' + (i + 1) : 'Ahli');
+    const y = info ? info.yuran : null;
+    if (y) jum += y;
+    html += `<tr><td>${esc(nama)}</td><td>${y ? rm(y) : '—'}</td></tr>`;
+  });
+  html += `<tr class="jum"><td>Jumlah perlu dibayar</td><td>${rm(jum)}</td></tr>`;
+  $('ringkasDaftar').innerHTML = html;
+}
+
+document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', segarDaftar));
+document.querySelectorAll('input[name=info]').forEach(r => r.addEventListener('change', () =>
+  $('blokSaluran').classList.toggle('hide', document.querySelector('input[name=info]:checked').value !== 'ya')));
+$('tambahAhli').onclick = () => {
+  if (document.querySelectorAll('#senaraiAhli .ahli').length >= 10) return alert('Maksimum 10 ahli bagi satu borang.');
+  kadAhli();
+};
+pasangUpload($('resitDaftar'));
+
+$('fDaftar').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  ralat('ralatDaftar', '');
+  try {
+    const p = mode() === 'penjaga';
+    const kad = [...document.querySelectorAll('#senaraiAhli .ahli')];
+    if (p && !$('namaPenjaga').value.trim()) throw new Error('Sila isi nama ibu bapa / penjaga.');
+    kad.forEach((k, i) => {
+      const lbl = p ? 'Anak ' + (i + 1) : 'Ahli';
+      if (!k.querySelector('.nama').value.trim()) throw new Error(`${lbl}: sila isi nama.`);
+      const info = kpInfo(k.querySelector('.kp').value);
+      if (!info) throw new Error(`${lbl}: No KP tidak sah.`);
+      if (!p && info.junior) throw new Error(`Ahli bawah ${CFG.umur} tahun perlu didaftarkan oleh ibu bapa / penjaga.`);
+      if (!k.querySelector('.gambar').files[0]) throw new Error(`${lbl}: sila upload gambar passport.`);
+    });
+    if (!normWa($('wa').value)) throw new Error('No. WhatsApp tidak sah. Contoh: 012-3456789');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('emel').value.trim())) throw new Error('E-mel tidak sah.');
+    if (!$('alamat').value.trim()) throw new Error('Sila isi alamat.');
+    if (!$('resitDaftar').files[0]) throw new Error('Sila upload resit bayaran.');
+    if (!$('setuju').checked) throw new Error('Sila tandakan kotak persetujuan.');
+
+    muat(true, 'Memproses fail…');
+    const ahli = [];
+    for (const k of kad) {
+      ahli.push({ nama: k.querySelector('.nama').value, kp: k.querySelector('.kp').value,
+        fideId: k.querySelector('.fideId').value, fideRating: k.querySelector('.fideRating').value,
+        gambar: await bacaFail(k.querySelector('.gambar').files[0], 800) });
+    }
+    const terimaInfo = document.querySelector('input[name=info]:checked').value === 'ya';
+    const borang = {
+      mode: mode(), namaPenjaga: $('namaPenjaga').value, ahli, alamat: $('alamat').value, wa: $('wa').value,
+      emel: $('emel').value, terimaInfo,
+      saluran: terimaInfo ? [...document.querySelectorAll('input[name=saluran]:checked')].map(c => c.value) : [],
+      setuju: true, resit: await bacaFail($('resitDaftar').files[0], 1600)
+    };
+    muat(true, 'Menghantar pendaftaran…');
+    const h = await panggil('submitPendaftaran', borang);
+    $('fDaftar').classList.add('hide');
+    $('okDaftar').innerHTML = `
+      <div class="ikon">✅</div><h2>Pendaftaran diterima!</h2>
+      <p>Simpan No Ahli di bawah. Anda perlukannya untuk renew yuran tahun hadapan.</p>
+      <div class="noahli">${h.ahli.map(a => `<div><span>${esc(a.nama)}</span><b>${esc(a.noAhli)}</b></div>`).join('')}</div>
+      <p class="hint">Jumlah ${rm(h.jumlah)}. Bayaran anda sedang disemak oleh PCNK. Resit rasmi akan dihantar ke
+      WhatsApp dan e-mel selepas disahkan.</p>
+      <button type="button" class="btn alt" onclick="location.reload()">Daftar ahli lain</button>`;
+    $('okDaftar').classList.remove('hide');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (e) {
+    ralat('ralatDaftar', msgRalat(e));
+  } finally { muat(false); }
+});
+
+/* ---------- Renew ---------- */
+let KELUARGA = null;
+pasangUpload($('resitRenew'));
+
+$('fCari').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  ralat('ralatCari', '');
+  try {
+    if (!$('rNo').value.replace(/\D/g, '')) throw new Error('Sila masukkan No Ahli. Contoh: PCNK-0001');
+    if (!normWa($('rWa').value)) throw new Error('No. WhatsApp tidak sah. Contoh: 012-3456789');
+    muat(true, 'Menyemak rekod…');
+    KELUARGA = await panggil('cariAhliUntukRenew', $('rNo').value, $('rWa').value);
+    document.querySelectorAll('.tahun').forEach(e => e.textContent = KELUARGA.tahun);
+    $('keluarga').innerHTML = KELUARGA.ahli.map(a => {
+      const st = a.status === 'aktif' ? `<span class="badge aktif">Aktif hingga 31 Dis ${a.tahunAktif}</span>`
+        : a.status === 'proses' ? '<span class="badge proses">Sedang diproses</span>'
+        : `<span>${rm(a.yuran)}</span>`;
+      return `<label><input type="checkbox" value="${esc(a.noAhli)}" ${a.status === 'layak' ? 'checked' : 'disabled'}>
+        <span class="info"><b>${esc(a.nama)}</b>${esc(a.noAhli)} · ${esc(a.kategori)}</span>${st}</label>`;
+    }).join('');
+    $('keluarga').querySelectorAll('input').forEach(c => c.addEventListener('change', segarRenew));
+    const ada = KELUARGA.ahli.some(a => a.status === 'layak');
+    $('blokBayarRenew').classList.toggle('hide', !ada);
+    if (!ada) $('keluarga').insertAdjacentHTML('beforeend',
+      `<p class="hint">Tiada ahli yang perlu renew buat masa ini. Renew untuk tahun hadapan akan dibuka oleh PCNK.</p>`);
+    segarRenew();
+    $('fRenew').classList.remove('hide');
+    $('fRenew').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) {
+    $('fRenew').classList.add('hide');
+    ralat('ralatCari', msgRalat(e));
+  } finally { muat(false); }
+});
+
+function pilihanRenew() { return [...$('keluarga').querySelectorAll('input:checked')].map(c => c.value); }
+
+function segarRenew() {
+  const pilih = pilihanRenew();
+  let jum = 0, html = '';
+  KELUARGA.ahli.filter(a => pilih.includes(a.noAhli)).forEach(a => {
+    jum += a.yuran; html += `<tr><td>${esc(a.noAhli)} ${esc(a.nama)}</td><td>${rm(a.yuran)}</td></tr>`;
+  });
+  html += `<tr class="jum"><td>Jumlah perlu dibayar</td><td>${rm(jum)}</td></tr>`;
+  $('ringkasRenew').innerHTML = html;
+}
+
+$('fRenew').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  ralat('ralatRenew', '');
+  try {
+    const pilihan = pilihanRenew();
+    if (!pilihan.length) throw new Error('Sila pilih sekurang-kurangnya seorang ahli.');
+    if (!$('resitRenew').files[0]) throw new Error('Sila upload resit bayaran.');
+    muat(true, 'Menghantar renew…');
+    const resit = await bacaFail($('resitRenew').files[0], 1600);
+    const h = await panggil('submitRenew', { noAhli: $('rNo').value, wa: $('rWa').value, pilihan, resit });
+    $('fCari').classList.add('hide'); $('fRenew').classList.add('hide');
+    $('okRenew').innerHTML = `
+      <div class="ikon">✅</div><h2>Renew diterima!</h2>
+      <p>Renew yuran ${h.tahun} untuk ${esc(pilihan.join(', '))} (${rm(h.jumlah)}) sedang disemak oleh PCNK.</p>
+      <p class="hint">Resit rasmi akan dihantar ke WhatsApp dan e-mel selepas disahkan.</p>`;
+    $('okRenew').classList.remove('hide');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (e) {
+    ralat('ralatRenew', msgRalat(e));
+  } finally { muat(false); }
+});
+
+/* ---------- Gambar akaun bank PCNK (dijana daripada "RHB Bank.jpeg") ---------- */
+// Gambar akaun bank dihantar oleh pelayan (fail GambarBank.html) melalui getConfig().
+
+/* ---------- Mula ---------- */
+(async () => {
+  muat(true, 'Memuatkan…');
+  try {
+    CFG = await panggil('getConfig');
+    if (PRATONTON) $('pratonton').classList.remove('hide');
+    document.querySelectorAll('.tahun').forEach(e => e.textContent = CFG.tahun);
+    const adaTeksBank = CFG.bank && !/^ISI/i.test(CFG.bank);
+    document.querySelectorAll('.bankImg').forEach(e => { if (CFG.bankImg) e.src = CFG.bankImg; else e.remove(); });
+    if (CFG.pdfBank) document.querySelectorAll('.pdfBank').forEach(a => { a.href = CFG.pdfBank; a.classList.remove('hide'); });
+    document.querySelectorAll('.bankInfo').forEach(e => {
+      e.textContent = 'Sila bayar ke akaun PCNK di atas' + (adaTeksBank ? ':\n' + CFG.bank : ', kemudian upload resit bayaran.');
+    });
+    if (CFG.logo) { $('logo').src = CFG.logo; $('logo').classList.remove('hide'); }
+    kadAhli();
+  } catch (e) {
+    document.querySelector('.wrap').innerHTML = `<div class="card ralat">Borang tidak dapat dimuatkan: ${esc(msgRalat(e))}</div>`;
+  } finally { muat(false); }
+})();
+</script>
+</body>
+</html>
