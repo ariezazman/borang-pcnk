@@ -80,6 +80,11 @@
   .badge { font-size: 12px; padding: 3px 8px; border-radius: 99px; white-space: nowrap; }
   .badge.aktif { background: var(--hijau-muda); color: var(--hijau); }
   .badge.proses { background: var(--kuning-muda); color: #8a6100; }
+  .badge.tamat, .badge.tidak { background: var(--merah-muda); color: var(--merah-gelap); }
+  .tabs button { padding: 12px 6px; }
+  .hasil { display: flex; gap: 10px; align-items: center; border: 1px solid var(--garis); border-radius: 10px;
+    padding: 10px 12px; margin-top: 8px; font-size: 14px; }
+  .hasil .info { flex: 1; min-width: 0; } .hasil .info b { display: block; font-size: 15px; overflow-wrap: anywhere; }
   .pratonton { background: #222; color: #fff; text-align: center; font-size: 12px; padding: 4px; }
   .muat { position: fixed; inset: 0; background: rgba(255,255,255,.85); display: none; place-items: center; z-index: 9;
     text-align: center; font-weight: 600; }
@@ -104,6 +109,7 @@
   <div class="tabs">
     <button type="button" id="tabDaftar" class="on">Daftar Baru</button>
     <button type="button" id="tabRenew">Renew Yuran</button>
+    <button type="button" id="tabSemak">Semak Ahli</button>
   </div>
 
   <!-- ===================== DAFTAR BARU ===================== -->
@@ -220,6 +226,20 @@
     <div id="okRenew" class="card berjaya hide"></div>
   </div>
 
+  <!-- ===================== SEMAK AHLI ===================== -->
+  <div id="vSemak" class="hide">
+    <form id="fSemak" class="card" novalidate>
+      <h2>Semak status Ahli Aktif</h2>
+      <p class="hint" style="margin-top:-6px">Taip nama anda (atau No Ahli) untuk semak sama ada keahlian anda sudah
+        disahkan oleh PCNK.</p>
+      <label class="f" for="sQ">Nama atau No Ahli</label>
+      <input type="text" id="sQ" placeholder="contoh: AHMAD ALI atau PCNK-0001" autocomplete="off" autocapitalize="characters">
+      <div id="ralatSemak" class="ralat hide"></div>
+      <button type="submit" class="btn">Cari</button>
+    </form>
+    <div id="hasilSemak" class="card hide"></div>
+  </div>
+
   <footer>Keahlian sah 1 Januari hingga 31 Disember <span class="tahun"></span>.<br>
     Resit rasmi dihantar melalui WhatsApp dan e-mel selepas bayaran disahkan oleh PCNK.</footer>
 </div>
@@ -242,7 +262,11 @@ const MOCK = {
     { noAhli: 'PCNK-0001', nama: 'AHMAD BIN ALI', kategori: 'Dewasa', yuran: 30, tahunAktif: 2027, status: 'layak' },
     { noAhli: 'PCNK-0002', nama: 'AISYAH BINTI AHMAD', kategori: 'Bawah 17', yuran: 15, tahunAktif: 2027, status: 'layak' },
     { noAhli: 'PCNK-0003', nama: 'ADAM BIN AHMAD', kategori: 'Bawah 17', yuran: 15, tahunAktif: 2028, status: 'aktif' }] }),
-  submitRenew: f => ({ tahun: 2028, jumlah: 45, ahli: f.pilihan.map(n => ({ noAhli: n, nama: '' })) })
+  submitRenew: f => ({ tahun: 2028, jumlah: 45, ahli: f.pilihan.map(n => ({ noAhli: n, nama: '' })) }),
+  semakAhliAktif: q => ({ tahun: 2027, lebih: false, ahli: [
+    { noAhli: 'PCNK-0001', nama: 'AHMAD BIN ALI', kategori: 'Dewasa', tahunAktif: 2027, status: 'aktif' },
+    { noAhli: 'PCNK-0002', nama: 'AISYAH BINTI AHMAD', kategori: 'Bawah 17', tahunAktif: 0, status: 'proses' },
+    { noAhli: 'PCNK-0003', nama: 'ADAM BIN AHMAD', kategori: 'Bawah 17', tahunAktif: 2026, status: 'tamat' }] })
 };
 function panggil(fn, ...args) {
   if (!PRATONTON && !DALAM_APPS_SCRIPT) {
@@ -327,14 +351,19 @@ function pasangUpload(input) {
 }
 
 /* ---------- Tab ---------- */
-function tukarTab(renew) {
-  $('tabDaftar').classList.toggle('on', !renew); $('tabRenew').classList.toggle('on', renew);
-  $('vRenew').classList.toggle('hide', !renew);
-  $('fDaftar').classList.toggle('hide', renew || !$('okDaftar').classList.contains('hide'));
-  $('okDaftar').classList.toggle('hide', renew || !$('okDaftar').innerHTML);
+function tukarTab(tab) {
+  const daftar = tab === 'daftar', siap = !!$('okDaftar').innerHTML;
+  $('tabDaftar').classList.toggle('on', daftar);
+  $('tabRenew').classList.toggle('on', tab === 'renew');
+  $('tabSemak').classList.toggle('on', tab === 'semak');
+  $('vRenew').classList.toggle('hide', tab !== 'renew');
+  $('vSemak').classList.toggle('hide', tab !== 'semak');
+  $('fDaftar').classList.toggle('hide', !daftar || siap);
+  $('okDaftar').classList.toggle('hide', !daftar || !siap);
 }
-$('tabDaftar').onclick = () => tukarTab(false);
-$('tabRenew').onclick = () => tukarTab(true);
+$('tabDaftar').onclick = () => tukarTab('daftar');
+$('tabRenew').onclick = () => tukarTab('renew');
+$('tabSemak').onclick = () => tukarTab('semak');
 
 /* ---------- Daftar baru ---------- */
 const mode = () => document.querySelector('input[name=mode]:checked').value;
@@ -522,6 +551,37 @@ $('fRenew').addEventListener('submit', async ev => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } catch (e) {
     ralat('ralatRenew', msgRalat(e));
+  } finally { muat(false); }
+});
+
+/* ---------- Semak ahli ---------- */
+$('fSemak').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  ralat('ralatSemak', '');
+  const q = $('sQ').value.trim();
+  try {
+    if (q.replace(/[^a-z0-9]/gi, '').length < 3) throw new Error('Sila masukkan sekurang-kurangnya 3 huruf nama atau No Ahli.');
+    muat(true, 'Mencari…');
+    const h = await panggil('semakAhliAktif', q);
+    const badge = a => a.status === 'aktif' ? `<span class="badge aktif">✓ Aktif hingga 31 Dis ${a.tahunAktif}</span>`
+      : a.status === 'proses' ? '<span class="badge proses">Menunggu pengesahan</span>'
+      : a.status === 'tamat' ? `<span class="badge tamat">Tamat 31 Dis ${a.tahunAktif}</span>`
+      : '<span class="badge tidak">Belum aktif</span>';
+    let html = `<h2>Keputusan carian “${esc(q)}”</h2>`;
+    if (!h.ahli.length) {
+      html += `<p class="hint">Tiada ahli dijumpai. Semak ejaan nama (seperti dalam KP / MyKid) atau cuba sebahagian nama sahaja.
+        Jika anda baru mendaftar, sila tunggu bayaran disahkan oleh PCNK.</p>`;
+    } else {
+      html += h.ahli.map(a => `<div class="hasil"><span class="info"><b>${esc(a.nama)}</b>${esc(a.noAhli)} · ${esc(a.kategori)}</span>${badge(a)}</div>`).join('');
+      if (h.lebih) html += `<p class="hint">Terlalu banyak padanan; hanya 20 pertama dipaparkan. Taip nama yang lebih lengkap.</p>`;
+      if (h.ahli.some(a => a.status === 'tamat')) html += `<p class="hint">Keahlian tamat? Guna tab <b>Renew Yuran</b> untuk renew ${h.tahun}.</p>`;
+    }
+    $('hasilSemak').innerHTML = html;
+    $('hasilSemak').classList.remove('hide');
+    $('hasilSemak').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {
+    $('hasilSemak').classList.add('hide');
+    ralat('ralatSemak', msgRalat(e));
   } finally { muat(false); }
 });
 
