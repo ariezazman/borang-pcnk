@@ -84,6 +84,9 @@
   .tabs button { padding: 12px 6px; }
   .hasil { display: flex; gap: 10px; align-items: center; border: 1px solid var(--garis); border-radius: 10px;
     padding: 10px 12px; margin-top: 8px; font-size: 14px; }
+  .hasil .foto { width: 56px; height: 70px; object-fit: cover; border-radius: 6px; background: #eee; flex: none; }
+  .hasil .foto.ph { display: grid; place-items: center; color: #999; font-size: 22px; }
+  @media (max-width: 420px) { .hasil { flex-wrap: wrap; } .hasil .badge { margin-left: 66px; } }
   .hasil .info { flex: 1; min-width: 0; } .hasil .info b { display: block; font-size: 15px; overflow-wrap: anywhere; }
   .pratonton { background: #222; color: #fff; text-align: center; font-size: 12px; padding: 4px; }
   .muat { position: fixed; inset: 0; background: rgba(255,255,255,.85); display: none; place-items: center; z-index: 9;
@@ -572,7 +575,8 @@ $('fSemak').addEventListener('submit', async ev => {
       html += `<p class="hint">Tiada ahli dijumpai. Semak ejaan nama (seperti dalam KP / MyKid) atau cuba sebahagian nama sahaja.
         Jika anda baru mendaftar, sila tunggu bayaran disahkan oleh PCNK.</p>`;
     } else {
-      html += h.ahli.map(a => `<div class="hasil"><span class="info"><b>${esc(a.nama)}</b>${esc(a.noAhli)} · ${esc(a.kategori)}</span>${badge(a)}</div>`).join('');
+      html += h.ahli.map(a => `<div class="hasil">${a.gambar ? `<img class="foto" src="${esc(a.gambar)}" alt="Gambar ${esc(a.nama)}">`
+        : '<div class="foto ph">👤</div>'}<span class="info"><b>${esc(a.nama)}</b>${esc(a.noAhli)} · ${esc(a.kategori)}</span>${badge(a)}</div>`).join('');
       if (h.lebih) html += `<p class="hint">Terlalu banyak padanan; hanya 20 pertama dipaparkan. Taip nama yang lebih lengkap.</p>`;
       if (h.ahli.some(a => a.status === 'tamat')) html += `<p class="hint">Keahlian tamat? Guna tab <b>Renew Yuran</b> untuk renew ${h.tahun}.</p>`;
     }
