@@ -279,13 +279,48 @@ const MOCK = {
     { noAhli: 'PCNK-0002', nama: 'AISYAH BINTI AHMAD', kategori: 'Bawah 17', tahunAktif: 0, status: 'proses' },
     { noAhli: 'PCNK-0003', nama: 'ADAM BIN AHMAD', kategori: 'Bawah 17', tahunAktif: 2026, status: 'tamat' }] })
 };
-function panggil(fn, ...args) {
+// Panggilan baca sahaja: selamat diulang jika tersangkut. Panggilan hantar (submit) tidak diulang
+// supaya pendaftaran / bayaran tidak berganda.
+// Nilai = had masa (ms) setiap cubaan. Semak Ahli lebih lama kerana pelayan memproses gambar.
+const BACA = { getConfig: 20000, cariAhliUntukRenew: 30000, semakAhliAktif: 45000 };
+const CUBAAN = 3;
+
+function fetchApi(fn, args, hadMs) {
+  const ctl = hadMs && window.AbortController ? new AbortController() : null;
+  const pemasa = ctl ? setTimeout(() => ctl.abort(), hadMs) : null;
+  return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ fn, args }), cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+    .then(r => { if (!r.ok) throw new Error('Pelayan tidak dapat dihubungi (' + r.status + ').'); return r.json(); })
+    .catch(e => {
+      if (e && e.name === 'AbortError') { const t = new Error('Pelayan lambat menjawab.'); t.ulang = true; throw t; }
+      if (e instanceof TypeError) e.ulang = true; // ralat rangkaian
+      throw e;
+    })
+    .finally(() => clearTimeout(pemasa));
+}
+
+async function panggil(fn, ...args) {
   if (!PRATONTON && !DALAM_APPS_SCRIPT) {
     // Mod luar (GitHub Pages): hantar ke doPost. text/plain mengelakkan CORS preflight.
-    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ fn, args }) })
-      .then(r => { if (!r.ok) throw new Error('Pelayan tidak dapat dihubungi (' + r.status + ').'); return r.json(); })
-      .then(j => { if (!j.ok) throw new Error(j.error); return j.data; });
+    if (!BACA[fn]) {
+      const j = await fetchApi(fn, args, 0);
+      if (!j.ok) throw new Error(j.error);
+      return j.data;
+    }
+    for (let i = 1; ; i++) {
+      try {
+        const j = await fetchApi(fn, args, BACA[fn]);
+        if (!j.ok) throw new Error(j.error);
+        return j.data;
+      } catch (e) {
+        if (!e.ulang || i >= CUBAAN) {
+          if (e.ulang) throw new Error('Sambungan ke pelayan gagal. Sila semak internet anda dan cuba lagi.');
+          throw e;
+        }
+        if (fn === 'getConfig') muat(true, 'Menyambung semula… (' + (i + 1) + '/' + CUBAAN + ')');
+        await new Promise(r => setTimeout(r, 1000 * i));
+      }
+    }
   }
   return new Promise((res, rej) => {
     if (PRATONTON) { setTimeout(() => { try { res(MOCK[fn](...args)); } catch (e) { rej(e); } }, 600); return; }
@@ -617,7 +652,8 @@ $('fSemak').addEventListener('submit', async ev => {
     if (CFG.logo) { $('logo').src = CFG.logo; $('logo').classList.remove('hide'); }
     kadAhli();
   } catch (e) {
-    document.querySelector('.wrap').innerHTML = `<div class="card ralat">Borang tidak dapat dimuatkan: ${esc(msgRalat(e))}</div>`;
+    document.querySelector('.wrap').innerHTML = `<div class="card ralat">Borang tidak dapat dimuatkan: ${esc(msgRalat(e))}</div>
+      <button type="button" class="btn" onclick="location.reload()">Cuba lagi</button>`;
   } finally { muat(false); }
 })();
 </script>
