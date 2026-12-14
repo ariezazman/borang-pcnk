@@ -35,6 +35,7 @@
   input:focus, textarea:focus { outline: 2px solid var(--merah); outline-offset: -1px; border-color: transparent; }
   textarea { min-height: 72px; resize: vertical; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
   .pilih { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .pilih label { border: 2px solid var(--garis); border-radius: 10px; padding: 12px; cursor: pointer; font-size: 14px; }
   .pilih label b { display: block; font-size: 15px; margin-bottom: 2px; }
@@ -424,9 +425,13 @@ function kadAhli() {
     <label class="f">No KP / MyKid</label>
     <input type="tel" class="kp" placeholder="120315031234" maxlength="14" inputmode="numeric">
     <div class="hint kpHint"></div>
-    <div class="row2">
-      <div><label class="f">FIDE ID <small>(jika ada)</small></label><input type="tel" class="fideId" inputmode="numeric"></div>
-      <div><label class="f">Rating FIDE <small>(jika ada)</small></label><input type="tel" class="fideRating" inputmode="numeric"></div>
+    <label class="f">FIDE ID <small>(jika ada)</small></label>
+    <input type="tel" class="fideId" inputmode="numeric" maxlength="12" placeholder="Contoh: 5700000">
+    <label class="f">Rating FIDE <small>(jika ada)</small></label>
+    <div class="row3">
+      <div><label class="f" style="margin-top:0"><small>Standard</small></label><input type="tel" class="ratingStandard" inputmode="numeric" maxlength="4"></div>
+      <div><label class="f" style="margin-top:0"><small>Rapid</small></label><input type="tel" class="ratingRapid" inputmode="numeric" maxlength="4"></div>
+      <div><label class="f" style="margin-top:0"><small>Blitz</small></label><input type="tel" class="ratingBlitz" inputmode="numeric" maxlength="4"></div>
     </div>
     <label class="f">Gambar berukuran passport</label>
     <label class="upload"><div class="ph">👤</div><span>Pilih gambar</span>
@@ -493,6 +498,14 @@ $('fDaftar').addEventListener('submit', async ev => {
       const info = kpInfo(k.querySelector('.kp').value);
       if (!info) throw new Error(`${lbl}: No KP tidak sah.`);
       if (!p && info.junior) throw new Error(`Ahli bawah ${CFG.umur} tahun perlu didaftarkan oleh ibu bapa / penjaga.`);
+      const fideId = k.querySelector('.fideId').value.trim();
+      if (fideId && !/^\d{4,12}$/.test(fideId)) throw new Error(`${lbl}: FIDE ID hanya boleh mengandungi nombor.`);
+      for (const [cls, jenis] of [['ratingStandard', 'Standard'], ['ratingRapid', 'Rapid'], ['ratingBlitz', 'Blitz']]) {
+        const v = k.querySelector('.' + cls).value.trim();
+        if (!v) continue;
+        if (!/^\d{3,4}$/.test(v)) throw new Error(`${lbl}: Rating ${jenis} tidak sah (nombor 3–4 digit).`);
+        if (!fideId) throw new Error(`${lbl}: sila isi FIDE ID jika ada rating ${jenis}.`);
+      }
       if (!k.querySelector('.gambar').files[0]) throw new Error(`${lbl}: sila upload gambar passport.`);
     });
     if (!normWa($('wa').value)) throw new Error('No. WhatsApp tidak sah. Contoh: 012-3456789');
@@ -505,7 +518,12 @@ $('fDaftar').addEventListener('submit', async ev => {
     const ahli = [];
     for (const k of kad) {
       ahli.push({ nama: k.querySelector('.nama').value, kp: k.querySelector('.kp').value,
-        fideId: k.querySelector('.fideId').value, fideRating: k.querySelector('.fideRating').value,
+        fideId: k.querySelector('.fideId').value.trim(),
+        ratingStandard: k.querySelector('.ratingStandard').value.trim(),
+        ratingRapid: k.querySelector('.ratingRapid').value.trim(),
+        ratingBlitz: k.querySelector('.ratingBlitz').value.trim(),
+        // Serasi dengan pelayan lama yang hanya membaca satu medan rating.
+        fideRating: k.querySelector('.ratingStandard').value.trim(),
         gambar: await bacaFail(k.querySelector('.gambar').files[0], 800) });
     }
     const terimaInfo = document.querySelector('input[name=info]:checked').value === 'ya';
