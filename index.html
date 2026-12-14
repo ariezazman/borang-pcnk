@@ -502,8 +502,9 @@ $('fDaftar').addEventListener('submit', async ev => {
       const fide = k.querySelector('.fideId').value.trim();
       if (fide && !/^\d{4,10}$/.test(fide)) throw new Error(`${lbl}: FIDE ID mesti nombor sahaja (4–10 digit).`);
       const rt = ['Std', 'Rapid', 'Blitz'].map(t => k.querySelector('.fide' + t).value.trim());
-      if (rt.some(v => v && !/^\d{3,4}$/.test(v) || v && (+v < 1000 || +v > 3000)))
-        throw new Error(`${lbl}: rating FIDE mesti nombor antara 1000 dan 3000.`);
+      // Rating terendah FIDE ialah 1400 (sejak Mac 2024)
+      if (rt.some(v => v && (!/^\d{4}$/.test(v) || +v < 1400 || +v > 3000)))
+        throw new Error(`${lbl}: rating FIDE mesti nombor antara 1400 dan 3000.`);
       if (rt.some(v => v) && !fide) throw new Error(`${lbl}: sila isi FIDE ID jika ada rating FIDE.`);
       if (!k.querySelector('.gambar').files[0]) throw new Error(`${lbl}: sila upload gambar passport.`);
     });
