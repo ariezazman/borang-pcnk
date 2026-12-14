@@ -29,12 +29,14 @@
   .card h2 { font-size: 17px; margin: 0 0 12px; color: var(--merah-gelap); }
   .card h3 { font-size: 15px; margin: 0; }
   label.f { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 4px; }
+  label.f.sub { font-size: 13px; font-weight: 500; color: var(--kelabu); margin-top: 0; }
   label.f small { font-weight: 400; color: var(--kelabu); }
   input[type=text], input[type=email], input[type=tel], textarea {
     width: 100%; padding: 11px 12px; border: 1px solid var(--garis); border-radius: 8px; font: inherit; background: #fff; }
   input:focus, textarea:focus { outline: 2px solid var(--merah); outline-offset: -1px; border-color: transparent; }
   textarea { min-height: 72px; resize: vertical; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
   .pilih { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .pilih label { border: 2px solid var(--garis); border-radius: 10px; padding: 12px; cursor: pointer; font-size: 14px; }
   .pilih label b { display: block; font-size: 15px; margin-bottom: 2px; }
@@ -424,9 +426,13 @@ function kadAhli() {
     <label class="f">No KP / MyKid</label>
     <input type="tel" class="kp" placeholder="120315031234" maxlength="14" inputmode="numeric">
     <div class="hint kpHint"></div>
-    <div class="row2">
-      <div><label class="f">FIDE ID <small>(jika ada)</small></label><input type="tel" class="fideId" inputmode="numeric"></div>
-      <div><label class="f">Rating FIDE <small>(jika ada)</small></label><input type="tel" class="fideRating" inputmode="numeric"></div>
+    <label class="f">FIDE ID <small>(jika ada)</small></label>
+    <input type="tel" class="fideId" inputmode="numeric" maxlength="10" placeholder="Contoh: 5700000">
+    <label class="f">Rating FIDE <small>(jika ada, biarkan kosong jika tiada)</small></label>
+    <div class="row3">
+      <div><label class="f sub">Standard</label><input type="tel" class="fideStd" inputmode="numeric" maxlength="4"></div>
+      <div><label class="f sub">Rapid</label><input type="tel" class="fideRapid" inputmode="numeric" maxlength="4"></div>
+      <div><label class="f sub">Blitz</label><input type="tel" class="fideBlitz" inputmode="numeric" maxlength="4"></div>
     </div>
     <label class="f">Gambar berukuran passport</label>
     <label class="upload"><div class="ph">👤</div><span>Pilih gambar</span>
@@ -493,6 +499,12 @@ $('fDaftar').addEventListener('submit', async ev => {
       const info = kpInfo(k.querySelector('.kp').value);
       if (!info) throw new Error(`${lbl}: No KP tidak sah.`);
       if (!p && info.junior) throw new Error(`Ahli bawah ${CFG.umur} tahun perlu didaftarkan oleh ibu bapa / penjaga.`);
+      const fide = k.querySelector('.fideId').value.trim();
+      if (fide && !/^\d{4,10}$/.test(fide)) throw new Error(`${lbl}: FIDE ID mesti nombor sahaja (4–10 digit).`);
+      const rt = ['Std', 'Rapid', 'Blitz'].map(t => k.querySelector('.fide' + t).value.trim());
+      if (rt.some(v => v && !/^\d{3,4}$/.test(v) || v && (+v < 1000 || +v > 3000)))
+        throw new Error(`${lbl}: rating FIDE mesti nombor antara 1000 dan 3000.`);
+      if (rt.some(v => v) && !fide) throw new Error(`${lbl}: sila isi FIDE ID jika ada rating FIDE.`);
       if (!k.querySelector('.gambar').files[0]) throw new Error(`${lbl}: sila upload gambar passport.`);
     });
     if (!normWa($('wa').value)) throw new Error('No. WhatsApp tidak sah. Contoh: 012-3456789');
@@ -505,7 +517,12 @@ $('fDaftar').addEventListener('submit', async ev => {
     const ahli = [];
     for (const k of kad) {
       ahli.push({ nama: k.querySelector('.nama').value, kp: k.querySelector('.kp').value,
-        fideId: k.querySelector('.fideId').value, fideRating: k.querySelector('.fideRating').value,
+        fideId: k.querySelector('.fideId').value.trim(),
+        fideStandard: k.querySelector('.fideStd').value.trim(),
+        fideRapid: k.querySelector('.fideRapid').value.trim(),
+        fideBlitz: k.querySelector('.fideBlitz').value.trim(),
+        // fideRating dikekalkan (= Standard) supaya skrip Apps Script lama masih berfungsi
+        fideRating: k.querySelector('.fideStd').value.trim(),
         gambar: await bacaFail(k.querySelector('.gambar').files[0], 800) });
     }
     const terimaInfo = document.querySelector('input[name=info]:checked').value === 'ya';
